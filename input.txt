@@ -1,0 +1,27 @@
+var:int a = 10
+var:int b = 4
+var:float c = 2.5
+var:char d = 'x'
+var:bool e = True
+a = add(a, mul(b, 2))
+print(a)
+print(div(a, b))
+print(mod(a, b))
+print(sub(a, b, 1))
+print(c)
+print(d)
+print(e)
+print(equal(a, add(9, 9)))
+print(not_equal(a, b))
+if greater_than(a, b): print("a is greater")
+else: print("b is greater")
+if equal(a, 0): print("Zero")
+elif less_than(a, 5): print("Small")
+else: print("Large")
+var:int i = 3
+while greater_than(i, 0): print("Hi")
+for i in range(2): print("Hi")
+print(div(a, 0))
+print(z)
+func f(int x, float y): return add(x, 1)
+f(5, 2)

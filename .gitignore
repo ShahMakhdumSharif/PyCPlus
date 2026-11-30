@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# Flex / Bison generated files
+lex.yy.c
+*.tab.c
+*.tab.h
+
+# Compiled binaries & object files
+a
+a.out
+*.o

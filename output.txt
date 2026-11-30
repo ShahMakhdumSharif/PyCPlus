@@ -1,0 +1,18 @@
+18
+4.5
+2
+13
+2.5
+x
+True
+True
+True
+a is greater
+Large
+While loop
+Hi
+Hi
+Runtime error: division by zero
+Error: variable z is not declared
+Function definition
+Function call
