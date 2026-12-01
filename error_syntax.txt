@@ -1,0 +1,4 @@
+var:int a = 10
+print(a)
+var:int = 20
+print("Should not run")

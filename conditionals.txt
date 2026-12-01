@@ -1,0 +1,16 @@
+var:int a = 15
+var:int b = 10
+print(equal(a, 15))
+print(not_equal(a, b))
+print(greater_than(a, b))
+print(less_than(a, b))
+print(greater_equal(a, 15))
+print(less_equal(b, 10))
+if greater_than(a, b): print("a is greater")
+if less_than(a, b): print("a is smaller")
+else: print("a is not smaller")
+if equal(a, 0): print("Zero")
+elif less_than(a, 10): print("Small")
+elif equal(a, 15): a = add(a, 5)
+else: print("Other")
+print(a)

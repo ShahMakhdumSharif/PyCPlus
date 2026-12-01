@@ -1,0 +1,9 @@
+var:int i = 3
+var:int x = 42
+while greater_than(i, 0): print("Looping")
+for i in range(3): print("Hello")
+for i in range(2): print(x)
+func f(int p, float q): return add(p, q)
+func g(): return 100
+f(5, 2.5)
+g()
