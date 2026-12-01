@@ -1,15 +1,15 @@
-var:int a
+var:int a, b
 print(a)
 a = 10
 print(a)
-var:int b = 7.9
+var:float b = 7.9
 print(b)
 var:float c = 3.25
 print(c)
-var:char d = 'A'
+var:char d = 97.1
 print(d)
 var:bool e = True
-var:bool f = False
+var:float f = add(b, a)
 print(e)
 print(f)
 var:bool g = 5

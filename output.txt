@@ -1,15 +1,8 @@
-18
-4.5
-2
-13
-2.5
-x
+0
+10
+7.9
+3.25
+a
 True
+17.9
 True
-True
-a is greater
-Large
-While loop
-Hi
-Hi
-Runtime error: division by zero

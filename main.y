@@ -10,9 +10,10 @@
     int vtype[26]; //var type(0 float, 1 int, 2 char, 3 bool)
     char strbuf[1000]; //last string seen by the scanner
 
-    int run=1; //1=execute, 0=check syntax
+    int run=1; //1=execute, 0=skip
     int taken=0; //1=a branch of current if/elif/else ran
     int pt=0; //type of the last expression used by print
+    int cur_type=0; //type of current declaration lsit
 
 
     void print_string(void){
@@ -67,20 +68,30 @@ statement:
         |func_def
         |call_stmt
         ;
+
 decl_stmt:
-    VAR ':' type VARIABLE '=' expression
-        {
-            visited[(int)$4]=1;
-            vtype[(int)$4]=(int)$3;
-            sym[(int)$4]=convert($6, (int)$3);
-        }
-    | VAR ':' type VARIABLE
-        {
-            visited[(int)$4]=1;
-            vtype[(int)$4]=(int)$3;
-            sym[(int)$4]=0;
-        }
-    ;
+        VAR ':' type {cur_type=(int)$3;} var_list
+        ;
+
+var_list:
+        var_item
+        | var_list ',' var_item
+        ;
+
+var_item:
+        VARIABLE '=' expression
+            {
+                visited[(int)$1] = 1;
+                vtype[(int)$1] = cur_type;
+                sym[(int)$1] = convert($3, cur_type);
+            }
+        | VARIABLE
+            {
+                visited[(int)$1] = 1;
+                vtype[(int)$1] = cur_type;
+                sym[(int)$1] = 0;
+            }
+        ;
 
 type:
         FLOAT   {$$=0;}
@@ -279,7 +290,7 @@ void yyerror(char *s){
 }
 
 int main(void){
-    yyin=fopen("input.txt", "r");
+    yyin=fopen("datatypes.txt", "r");
     if(yyin==NULL){
         fprintf(stderr, "Can't open input.txt\n");
         return 1;
