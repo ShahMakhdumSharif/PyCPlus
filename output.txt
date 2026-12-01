@@ -13,6 +13,3 @@ While loop
 Hi
 Hi
 Runtime error: division by zero
-Error: variable z is not declared
-Function definition
-Function call

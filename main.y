@@ -12,7 +12,6 @@
 
     int run=1; //1=execute, 0=check syntax
     int taken=0; //1=a branch of current if/elif/else ran
-    int bad=0; //1=error
     int pt=0; //type of the last expression used by print
 
 
@@ -58,7 +57,6 @@ line:
         statement SEMICOLON
         | cond_block
         |SEMICOLON
-        |error SEMICOLON    {yyerrok; run=1;bad=0;}
         ;
 statement:
         decl_stmt
@@ -72,12 +70,15 @@ statement:
 decl_stmt:
     VAR ':' type VARIABLE '=' expression
         {
-            if(!bad){
-                visited[(int)$4]=1;
-                vtype[(int)$4]=(int)$3;
-                sym[(int)$4]=convert($6, (int)$3);
-            }
-            bad=0;
+            visited[(int)$4]=1;
+            vtype[(int)$4]=(int)$3;
+            sym[(int)$4]=convert($6, (int)$3);
+        }
+    | VAR ':' type VARIABLE
+        {
+            visited[(int)$4]=1;
+            vtype[(int)$4]=(int)$3;
+            sym[(int)$4]=0;
         }
     ;
 
@@ -91,20 +92,20 @@ assign_stmt:
         VARIABLE '=' expression
             {
                 if(run){
-                    if(!visited[(int)$1])
+                    if(!visited[(int)$1]){
                         printf("Error: variable %c is not declared\n", 'a'+(int)$1);
-                    else if(!bad)
+                        YYABORT;
+                    }
+                    else
                         sym[(int)$1]=convert($3, vtype[(int)$1]);
                 }
-                bad=0;
             }
         ;
 print_stmt:
         PRINT '(' expression ')'
             {
-                if(run && !bad)
+                if(run)
                     print_value($3);
-                bad=0;
             }
         |PRINT '(' STRING ')'
             {
@@ -128,16 +129,8 @@ tail:
 if_part:
         IF expression ':'
             {
-                if(bad)
-                {
-                    run=0;taken=1;
-                }
-                else
-                {
-                    run=($2!=0);
-                    taken=run;
-                }
-                bad=0;
+                run=($2!=0);
+                taken=run;
             }
         body
             { run =1;}
@@ -145,14 +138,13 @@ if_part:
 elif_part:
         ELIF expression ':'
             {
-                if(bad){run=0;taken=1;}
-                else if(taken)
+                if(taken)
                     run=0;
                 else
                 {
-                    run=($2!=0);taken=run;
+                    run=($2!=0);
+                    taken=run;
                 }
-                bad=0;
             }
         body    
             {run=1;}
@@ -165,7 +157,7 @@ else_part:
         ;
 while_stmt:
         WHILE expression ':'
-            {run=0;bad=0;}
+            {run=0;}
         body    
             {run=1;printf("While loop\n");}
         ;
@@ -173,20 +165,18 @@ for_stmt:
         FOR VARIABLE IN RANGE '(' expression ')' ':' PRINT '(' STRING ')'
             {
                 int n;
-                if(run && !bad){
+                if(run){
                     for(n=0;n<(int)$6;n++)
                         print_string();
                 }
-                bad=0;
             }
         | FOR VARIABLE IN RANGE '(' expression ')' ':' PRINT '(' expression ')'
             {
                 int n;
-                if(run &&!bad){
+                if(run){
                     for(n=0;n<(int)$6;n++)
                         print_value($11);
                 }
-                bad=0;
             }
         ;
 func_def:
@@ -229,7 +219,7 @@ expression:
             {
                 if(run && !visited[(int)$1]){
                     printf("Error: variable %c is not declared\n", 'a'+(int)$1);
-                    bad=1;
+                    YYABORT;
                 }
                 $$=sym[(int)$1];
                 pt=vtype[(int)$1];
@@ -243,7 +233,7 @@ expression:
                 {
                     if(run){
                         printf("Runtime error: division by zero\n");
-                        bad=1;
+                        YYABORT;
                     }
                     $$=0;
                 }
@@ -254,7 +244,10 @@ expression:
         |MOD '(' expression ',' expression ')'
             {
                 if ((int)$5==0){
-                    if(run){printf("Runtime error: div by 0\n");bad=1;}
+                    if(run){
+                        printf("Runtime error: div by 0\n");
+                        YYABORT;
+                    }
                     $$=0;
                 }
                 else
@@ -292,6 +285,7 @@ int main(void){
         return 1;
     }
     freopen("output.txt", "w", stdout);
-    yyparse();
+    if(yyparse()!=0)
+        return 1;
     return 0;
 }

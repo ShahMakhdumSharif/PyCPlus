@@ -62,6 +62,8 @@
 
 [ \t\r] ;
 
-.   yyerror("Unknown character");
+.   {yyerror("Unknown character");
+exit(1);
+}
 
 %%
